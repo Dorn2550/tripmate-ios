@@ -45,7 +45,7 @@ struct RootView: View {
                     .task(id: scenePhase) { if scenePhase == .active { await app.poll() } }
             }
         }
-        .background(Theme.page, ignoresSafeAreaEdges: .all)
+        .background { Theme.page.ignoresSafeArea() } // รวมพื้นที่ใต้คีย์บอร์ดด้วย
         .foregroundStyle(Theme.ink)
         .overlay(alignment: .bottom) { Toast(text: app.toast) }
     }

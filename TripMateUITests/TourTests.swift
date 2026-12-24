@@ -75,6 +75,9 @@ final class TourTests: XCTestCase {
         tap("สมัครสมาชิกใหม่")
         fill("ชื่อที่แสดงในทริป (Display Name)*", "May")
         fill("อีเมล (Email)*", "ui-\(UUID().uuidString.prefix(8).lowercased())@example.com")
+        // เปิดให้เห็นรหัส ระบบแนะนำรหัสผ่านของ iOS จะได้ไม่แย่งช่องไปจากตัวทดสอบ
+        tap("แสดงรหัสผ่าน")
+        tap("แสดงรหัสผ่าน")
         fill("รหัสผ่าน (Password อย่างน้อย 6 ตัวอักษร)*", "tripmate-77")
         fill("ยืนยันรหัสผ่าน (Confirm Password)*", "tripmate-77")
         shot("filled")

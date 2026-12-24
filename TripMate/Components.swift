@@ -88,7 +88,7 @@ struct FormField: View {
                 }
                 .focused($focused)
                 .keyboardType(keyboard)
-                .textContentType(content)
+                .textContentType(revealed ? nil : content) // กดดูรหัสแล้วแปลว่าอยากพิมพ์เอง ไม่ต้องให้ระบบแนะนำ
                 .textInputAutocapitalization(secure || keyboard == .emailAddress ? .never : .sentences)
                 .autocorrectionDisabled(secure || keyboard != .default)
                 .accessibilityLabel(label)
