@@ -11,12 +11,29 @@ on:
         description: "ทดสอบสมัครสมาชิกใหม่บนเซิร์ฟเวอร์จริง (สร้างบัญชี @example.com)"
         type: boolean
         default: false
+      reset:
+        description: "ทดสอบเฉพาะการตั้งรหัสผ่านใหม่ (อีเมล:รหัส OTP ของบัญชีชั่วคราว)"
+        default: ""
 
 permissions:
   contents: write # เก็บภาพหน้าจอไว้ในสาขา screenshots
 
 jobs:
+  reset:
+    if: ${{ inputs.reset != '' }}
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ตั้งรหัสผ่านใหม่บนเซิร์ฟเวอร์จริง
+        env:
+          TRIPMATE_TEST_RESET: ${{ inputs.reset }}
+        run: |
+          export TRIPMATE_TEST_URL=$(sed -n 's/.*supabaseURL = "\(.*\)"/\1/p' TripMate/Config.swift)
+          export TRIPMATE_TEST_KEY=$(sed -n 's/.*supabaseKey = "\(.*\)"/\1/p' TripMate/Config.swift)
+          swift test --package-path Core --filter testResetOnLiveServer
   build:
+    if: ${{ !inputs.reset }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:

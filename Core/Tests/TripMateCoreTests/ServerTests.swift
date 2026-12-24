@@ -161,6 +161,22 @@ final class ServerTests: XCTestCase {
         XCTAssertEqual(name, "ดี")
     }
 
+    /// บัญชีชั่วคราวที่ฝังรหัสไว้ให้แล้ว TRIPMATE_TEST_RESET = "อีเมล:รหัส" จบแล้วลบบัญชี
+    func testResetOnLiveServer() async throws {
+        let parts = (ProcessInfo.processInfo.environment["TRIPMATE_TEST_RESET"] ?? "").split(separator: ":").map(String.init)
+        guard parts.count == 2 else { throw XCTSkip("ไม่มีบัญชีทดสอบ") }
+        let s = try server(), email = parts[0], password = UUID().uuidString
+        await XCTAssertThrows("รหัสไม่ถูกต้องหรือหมดอายุ") { try await s.verify(email: email, code: "000000", kind: .recovery) }
+        try await s.verify(email: email, code: parts[1], kind: .recovery)
+        try await s.setPassword(password)
+        await s.signOut()
+        await XCTAssertThrows("รหัสไม่ถูกต้องหรือหมดอายุ") { try await s.verify(email: email, code: parts[1], kind: .recovery) }
+        try await s.signIn(email: email, password: password)
+        let name = try await s.snapshot().me.name
+        XCTAssertEqual(name, "ดี")
+        try await s.deleteAccount()
+    }
+
     /// โปรเจกต์ที่เปิด Confirm email
     func testSignUpWithEmailCode() async throws {
         let env = ProcessInfo.processInfo.environment
