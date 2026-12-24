@@ -177,6 +177,21 @@ final class ServerTests: XCTestCase {
         try await s.deleteAccount()
     }
 
+    /// บัญชีชั่วคราวที่ยังไม่ยืนยันอีเมล TRIPMATE_TEST_UNCONFIRMED = "อีเมล:รหัสผ่าน:รหัส" จบแล้วลบบัญชี
+    func testConfirmOnLiveServer() async throws {
+        let parts = (ProcessInfo.processInfo.environment["TRIPMATE_TEST_UNCONFIRMED"] ?? "").split(separator: ":").map(String.init)
+        guard parts.count == 3 else { throw XCTSkip("ไม่มีบัญชีทดสอบ") }
+        let s = try server(), email = parts[0]
+        await XCTAssertThrows("ยังไม่ได้ยืนยันอีเมล") { try await s.signIn(email: email, password: parts[1]) }
+        await XCTAssertThrows("รหัสไม่ถูกต้องหรือหมดอายุ") { try await s.verify(email: email, code: "000000", kind: .signup) }
+        try await s.verify(email: email, code: parts[2], kind: .signup)
+        await s.signOut()
+        try await s.signIn(email: email, password: parts[1])
+        let name = try await s.snapshot().me.name
+        XCTAssertEqual(name, "อี")
+        try await s.deleteAccount()
+    }
+
     /// โปรเจกต์ที่เปิด Confirm email
     func testSignUpWithEmailCode() async throws {
         let env = ProcessInfo.processInfo.environment

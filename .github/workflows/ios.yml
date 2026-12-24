@@ -8,17 +8,34 @@ on:
         description: "บัญชีทดสอบ 3 บัญชีบนเซิร์ฟเวอร์จริง (อีเมล:รหัส,...) จะถูกลบเมื่อทดสอบจบ"
         default: ""
       signup:
-        description: "ทดสอบสมัครสมาชิกใหม่บนเซิร์ฟเวอร์จริง (สร้างบัญชี @example.com)"
+        description: "ทดสอบสมัครสมาชิกใหม่บนเซิร์ฟเวอร์จริง (สร้างบัญชี @example.com ใช้ได้เฉพาะตอนปิด Confirm email)"
         type: boolean
         default: false
       reset:
         description: "ทดสอบเฉพาะการตั้งรหัสผ่านใหม่ (อีเมล:รหัส OTP ของบัญชีชั่วคราว)"
+        default: ""
+      confirm:
+        description: "ทดสอบเฉพาะการยืนยันอีเมล (อีเมล:รหัสผ่าน:รหัส OTP ของบัญชีชั่วคราว)"
         default: ""
 
 permissions:
   contents: write # เก็บภาพหน้าจอไว้ในสาขา screenshots
 
 jobs:
+  confirm:
+    if: ${{ inputs.confirm != '' }}
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ยืนยันอีเมลบนเซิร์ฟเวอร์จริง
+        env:
+          TRIPMATE_TEST_UNCONFIRMED: ${{ inputs.confirm }}
+        run: |
+          export TRIPMATE_TEST_URL=$(sed -n 's/.*supabaseURL = "\(.*\)"/\1/p' TripMate/Config.swift)
+          export TRIPMATE_TEST_KEY=$(sed -n 's/.*supabaseKey = "\(.*\)"/\1/p' TripMate/Config.swift)
+          curl -sf "$TRIPMATE_TEST_URL/auth/v1/settings" -H "apikey: $TRIPMATE_TEST_KEY" | python3 -c 'import json,sys; s=json.load(sys.stdin); print("SETTINGS", "autoconfirm", s["mailer_autoconfirm"], "signup_disabled", s["disable_signup"])'
+          swift test --package-path Core --filter testConfirmOnLiveServer
   reset:
     if: ${{ inputs.reset != '' }}
     runs-on: macos-15
@@ -33,7 +50,7 @@ jobs:
           export TRIPMATE_TEST_KEY=$(sed -n 's/.*supabaseKey = "\(.*\)"/\1/p' TripMate/Config.swift)
           swift test --package-path Core --filter testResetOnLiveServer
   build:
-    if: ${{ !inputs.reset }}
+    if: ${{ !inputs.reset && !inputs.confirm }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:

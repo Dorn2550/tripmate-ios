@@ -16,18 +16,15 @@
 
 โปรเจกต์ `tripmate` (สิงคโปร์) ติดตั้งฐานข้อมูลและใส่ค่าใน `TripMate/Config.swift` แล้ว key ในไฟล์นั้นเป็นแบบ publishable เปิดเผยได้ **ห้ามใส่ secret key หรือ service_role**
 
-ตอนนี้ปิด **Confirm email** ไว้สำหรับช่วงทดลอง สมัครแล้วเข้าได้เลย แต่ใครก็สมัครด้วยอีเมลที่ไม่ใช่ของตัวเองได้
+เปิด **Confirm email** และตั้ง **Custom SMTP** ไว้แล้ว สมัครใหม่หรือลืมรหัสผ่านจะได้รับรหัสทางอีเมล
 
 ถ้าจะย้ายไปโปรเจกต์อื่น: รัน `supabase/schema.sql` ใน SQL Editor แล้วเปลี่ยนค่าใน `Config.swift`
 
-### ก่อนเปิดให้คนอื่นใช้
-
-ลืมรหัสผ่านและยืนยันอีเมลใช้รหัสที่ส่งทางอีเมล ต้องทำสองอย่างนี้ก่อนจึงจะใช้ได้
+โปรเจกต์ใหม่ต้องตั้งค่าอีเมลเองด้วย
 
 1. ตั้ง **Custom SMTP** ใน Authentication เพราะตัวส่งอีเมลที่แถมมาส่งได้เฉพาะคนในทีมของโปรเจกต์
-2. แก้ Email Templates แบบ **Confirm sign up** และ **Reset password** ให้มี `{{ .Token }}` เช่น `รหัสของคุณคือ {{ .Token }}`
-
-จากนั้นเปิด Confirm email กลับ
+2. วางเนื้อหาจาก `supabase/email-templates` ใน Email Templates แบบ **Confirm sign up** และ **Reset password** (ต้องมี `{{ .Token }}`)
+3. เปิด **Confirm email**
 
 ## โครงสร้าง
 
