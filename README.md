@@ -16,7 +16,7 @@
 
 โปรเจกต์ `tripmate` (สิงคโปร์) ติดตั้งฐานข้อมูลและใส่ค่าใน `TripMate/Config.swift` แล้ว key ในไฟล์นั้นเป็นแบบ publishable เปิดเผยได้ **ห้ามใส่ secret key หรือ service_role**
 
-ช่วงทดลอง: ปิด **Confirm email** ใน Authentication > Sign In / Providers > Email จะสมัครแล้วเข้าได้เลย
+ตอนนี้ปิด **Confirm email** ไว้สำหรับช่วงทดลอง สมัครแล้วเข้าได้เลย แต่ใครก็สมัครด้วยอีเมลที่ไม่ใช่ของตัวเองได้
 
 ถ้าจะย้ายไปโปรเจกต์อื่น: รัน `supabase/schema.sql` ใน SQL Editor แล้วเปลี่ยนค่าใน `Config.swift`
 
