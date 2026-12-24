@@ -1,0 +1,53 @@
+name: TestFlight
+# ส่งแอปขึ้น TestFlight ต้องตั้ง Secrets 4 ค่าก่อน: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+# ถ้ายังไม่ตั้ง จะแค่ลอง archive ให้ดูว่า build ผ่าน
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          # เซ็นตอน export ทีเดียว จะได้ไม่ต้องลงทะเบียนเครื่องกับ Apple ก่อน
+          xcodebuild -project TripMate.xcodeproj -scheme TripMate -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath TripMate.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO archive \
+            | grep -E 'error:|warning: .*deprecated|\*\* '
+          plutil -p TripMate.xcarchive/Products/Applications/TripMate.app/Info.plist | grep -E 'CFBundleVersion|DTPlatformVersion|DTXcode"|CFBundleIdentifier'
+      - name: เซ็นและส่งขึ้น TestFlight
+        if: ${{ env.ASC_KEY_ID != '' }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          umask 077
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          cat > export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          plutil -lint export.plist
+          xcodebuild -exportArchive -archivePath TripMate.xcarchive -exportOptionsPlist export.plist -exportPath export \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"

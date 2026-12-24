@@ -24,7 +24,7 @@ permissions:
 jobs:
   confirm:
     if: ${{ inputs.confirm != '' }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
           swift test --package-path Core --filter testConfirmOnLiveServer
   reset:
     if: ${{ inputs.reset != '' }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
           swift test --package-path Core --filter testResetOnLiveServer
   build:
     if: ${{ !inputs.reset && !inputs.confirm }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +74,7 @@ jobs:
           export TEST_RUNNER_LIVE_SIGNUP="${{ inputs.signup }}"
           LIVE=$(echo "$USERS" | cut -d, -f3)
           export TEST_RUNNER_LIVE_EMAIL="${LIVE%%:*}" TEST_RUNNER_LIVE_PASSWORD="${LIVE##*:}"
-          DEVICE=$(xcrun simctl list devices available | grep -E '^ *iPhone 16 \(' | grep -m1 -oE '[0-9A-F-]{36}')
+          DEVICE=$(xcrun simctl list devices available | grep -E '^ *iPhone 1[67] \(' | grep -m1 -oE '[0-9A-F-]{36}')
           xcodebuild -project TripMate.xcodeproj -scheme TripMate -destination "id=$DEVICE" \
             -derivedDataPath build -resultBundlePath result.xcresult CODE_SIGN_IDENTITY=- test \
             | tee build.log | grep -E 'error:|Test Case|\*\* '
