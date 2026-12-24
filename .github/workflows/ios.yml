@@ -1,36 +1,50 @@
 name: iOS
 on:
   push:
+    branches-ignore: [screenshots]
   workflow_dispatch:
+
+permissions:
+  contents: write # เก็บภาพหน้าจอไว้ในสาขา screenshots
 
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: ทดสอบการคิดเงินและการซิงก์
         run: swift test --package-path Core
-      - name: Build สำหรับ iPhone Simulator
+      - name: Build และกดใช้แอปใน Simulator
         run: |
           set -o pipefail
-          xcodebuild -project TripMate.xcodeproj -scheme TripMate -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO build | tee build.log
-      - name: เปิดแอปใน Simulator แล้วถ่ายภาพ
+          DEVICE=$(xcrun simctl list devices available | grep -E '^ *iPhone 16 \(' | grep -m1 -oE '[0-9A-F-]{36}')
+          xcodebuild -project TripMate.xcodeproj -scheme TripMate -destination "id=$DEVICE" \
+            -derivedDataPath build -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO test \
+            | tee build.log | grep -E 'error:|Test Case|\*\* '
+      - name: เก็บภาพหน้าจอ
+        if: always()
         run: |
-          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[5-9][^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$DEVICE"
-          xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/TripMate.app
-          xcrun simctl launch "$DEVICE" com.example.tripmate
-          sleep 8
-          xcrun simctl io "$DEVICE" screenshot screen.png
+          xcrun xcresulttool export attachments --path result.xcresult --output-path raw
+          mkdir -p shots
+          python3 - <<'PY'
+          import json, re, shutil
+          for test in json.load(open('raw/manifest.json')):
+              for a in test['attachments']:
+                  name = a['suggestedHumanReadableName']
+                  if not a['exportedFileName'].endswith('.png'): continue
+                  m = re.match(r'(\d\d-[a-z0-9-]+?)_', name)
+                  kind = 'guest' if 'Guest' in test['testIdentifier'] else 'auth'
+                  shutil.copy('raw/' + a['exportedFileName'], f"shots/{kind}-{m.group(1) if m else 'failure'}.png")
+          PY
+          sips -Z 1100 shots/*.png >/dev/null
+          cd shots && git init -q -b screenshots && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "ภาพจาก ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: tripmate-ios
           path: |
-            screen.png
+            shots
             build.log
             build/Build/Products/Debug-iphonesimulator/TripMate.app

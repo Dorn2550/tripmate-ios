@@ -71,6 +71,7 @@ struct MainView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(t.rawValue)
                 .accessibilityAddTraits(tab == t ? [.isSelected] : [])
             }
         }
