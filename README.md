@@ -2,22 +2,23 @@
 
 แอป SwiftUI (iOS 17 ขึ้นไป) ทำตามดีไซน์ใน Figma ใช้ Supabase เป็นฐานข้อมูลออนไลน์ เพื่อนหลายคนแก้ทริปเดียวกันได้จากคนละเครื่อง ไม่ใช้ไลบรารีภายนอก
 
-ถ้ายังไม่ตั้งค่า Supabase แอปเปิดได้ด้วย **Guest Mode** (ข้อมูลตัวอย่าง ไม่ถูกบันทึก)
+ลองได้ทันทีด้วย **Guest Mode** (ข้อมูลตัวอย่าง ไม่ถูกบันทึก)
 
 ## 1. Build แอป
 
-**ไม่มี Mac:** สร้าง repository ใน GitHub แล้วอัปทุกไฟล์ในโฟลเดอร์นี้ขึ้นไป (รวมโฟลเดอร์ `.github`) GitHub จะทดสอบ build บน Mac ในคลาวด์ และเปิดแอปถ่ายภาพหน้าจอให้ ดูผลที่แท็บ **Actions** > รอบล่าสุด > ไฟล์ `tripmate-ios`
+**ไม่มี Mac:** ทุกครั้งที่ push โค้ด GitHub จะ build และกดใช้แอปทุกหน้าใน iPhone จำลองให้ ดูผลที่แท็บ **Actions** ภาพหน้าจอล่าสุดอยู่ในสาขา `screenshots`
 
 **มี Mac:** เปิด `TripMate.xcodeproj` ด้วย Xcode 16 ขึ้นไป เลือก iPhone Simulator แล้วกด Run
 
-ลงในเครื่องจริง: ใน Xcode > TripMate > Signing & Capabilities เลือก Team ของคุณ และเปลี่ยน Bundle Identifier จาก `com.example.tripmate` เป็นชื่อของคุณ (ถ้าเปลี่ยน ให้แก้ชื่อเดียวกันใน `.github/workflows/ios.yml` ด้วย) จะขึ้น TestFlight หรือ App Store ต้องสมัคร Apple Developer Program
+ลงในเครื่องจริง: ใน Xcode > TripMate > Signing & Capabilities เลือก Team ของคุณ และเปลี่ยน Bundle Identifier จาก `com.example.tripmate` เป็นชื่อของคุณ จะขึ้น TestFlight หรือ App Store ต้องสมัคร Apple Developer Program
 
-## 2. ตั้งค่า Supabase
+## 2. Supabase
 
-1. สร้างโปรเจกต์ใหม่ที่ supabase.com
-2. เปิด **SQL Editor** วางเนื้อหาไฟล์ `supabase/schema.sql` ทั้งหมด แล้วกด Run
-3. คัดลอก Project URL และ publishable key มาใส่ใน `TripMate/Config.swift` **ห้ามใส่ secret key หรือ service_role**
-4. ช่วงทดลอง: ปิด **Confirm email** ใน Authentication > Sign In / Providers > Email จะสมัครแล้วเข้าได้เลย
+โปรเจกต์ `tripmate` (สิงคโปร์) ติดตั้งฐานข้อมูลและใส่ค่าใน `TripMate/Config.swift` แล้ว key ในไฟล์นั้นเป็นแบบ publishable เปิดเผยได้ **ห้ามใส่ secret key หรือ service_role**
+
+ช่วงทดลอง: ปิด **Confirm email** ใน Authentication > Sign In / Providers > Email จะสมัครแล้วเข้าได้เลย
+
+ถ้าจะย้ายไปโปรเจกต์อื่น: รัน `supabase/schema.sql` ใน SQL Editor แล้วเปลี่ยนค่าใน `Config.swift`
 
 ### ก่อนเปิดให้คนอื่นใช้
 
