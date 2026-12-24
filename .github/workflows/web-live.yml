@@ -1,0 +1,48 @@
+name: Web live
+# ลองเว็บจริงด้วยบัญชีชั่วคราว จบแล้วลบบัญชีผ่านหน้าเว็บ
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: "ที่อยู่เว็บ", required: true }
+      user: { description: "บัญชีชั่วคราว (อีเมล:รหัสผ่าน)", required: true }
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: ${{ inputs.url }}
+      LIVE: ${{ inputs.user }}
+    steps:
+      - run: pip install -q playwright && playwright install --with-deps webkit >/dev/null
+      - run: |
+          curl -sI "$SITE" | grep -iE '^(HTTP|content-security)'
+          cat > t.py <<'PY'
+          import os, re
+          from playwright.sync_api import sync_playwright, expect
+          site = os.environ['SITE'].rstrip('/') + '/'
+          mail, password = os.environ['LIVE'].split(':')
+          expect.set_options(timeout=20000)
+          with sync_playwright() as p:
+              g = p.webkit.launch().new_context(**p.devices['iPhone 15']).new_page()
+              bad = []
+              g.on('pageerror', lambda e: bad.append(str(e)))
+              g.on('dialog', lambda d: d.accept())
+              g.goto(site + '#/login')
+              def login(pw):
+                  g.get_by_label('อีเมล (Email)').fill(mail); g.get_by_label('รหัสผ่าน (Password)').fill(pw)
+                  g.get_by_role('button', name='เข้าสู่ระบบ', exact=True).click()
+              login('wrong-one'); expect(g.get_by_text('อีเมลหรือรหัสผ่านไม่ถูกต้อง')).to_be_visible(); print('ok wrong password refused')
+              login(password); expect(g.get_by_role('heading', name='ยังไม่มีทริป')).to_be_visible(); print('ok login')
+              g.get_by_role('button', name='สร้างทริปใหม่').last.click()
+              g.get_by_label('ชื่อทริป').fill('ทดสอบ'); g.get_by_label('จุดหมายปลายทาง').fill('ภูเก็ต'); g.get_by_role('button', name='สร้างทริปเลย').click()
+              expect(g.get_by_text('สมาชิกในทริป (1 คน)')).to_be_visible(); print('ok create trip')
+              g.get_by_role('button', name='การเงิน').click(); g.get_by_role('button', name='+ เพิ่มบิล').click()
+              g.get_by_label('ชื่อรายการ').fill('ข้าว'); g.get_by_label('จำนวนเงิน').fill('100.25'); g.get_by_role('button', name='เพิ่มบิล', exact=True).click()
+              g.wait_for_timeout(3000); g.reload(); expect(g.get_by_text('฿100.25').first).to_be_visible(); print('ok bill saved on server')
+              g.goto(site + '#/settings'); g.get_by_role('button', name='ลบบัญชี', exact=True).click(); g.get_by_role('button', name='ลบบัญชีของฉัน').click()
+              expect(g.get_by_role('button', name='Guest Mode')).to_be_visible(); print('ok account deleted')
+              assert not bad, bad
+          PY
+          python t.py
