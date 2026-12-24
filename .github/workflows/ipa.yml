@@ -1,0 +1,29 @@
+name: IPA
+# สร้างไฟล์ติดตั้งสำหรับ iPhone จริง (ยังไม่เซ็น ให้ Sideloadly หรือ xtool เซ็นด้วย Apple ID ของผู้ใช้)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # เก็บไฟล์ไว้ในสาขา ipa
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project TripMate.xcodeproj -scheme TripMate -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
+            | tee build.log | grep -E 'error:|\*\* '
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/TripMate.app out/Payload/
+          lipo -info out/Payload/TripMate.app/TripMate
+          plutil -p out/Payload/TripMate.app/Info.plist
+          cd out && zip -qry TripMate.ipa Payload && rm -r Payload
+      - name: เก็บไฟล์
+        run: |
+          cd out && git init -q -b ipa && git add TripMate.ipa && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "IPA จาก ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ipa

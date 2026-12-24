@@ -1,7 +1,7 @@
 name: iOS
 on:
   push:
-    branches-ignore: [screenshots]
+    branches-ignore: [screenshots, ipa]
   workflow_dispatch:
     inputs:
       users:
