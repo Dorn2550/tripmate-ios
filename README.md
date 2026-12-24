@@ -10,7 +10,9 @@
 
 **มี Mac:** เปิด `TripMate.xcodeproj` ด้วย Xcode 16 ขึ้นไป เลือก iPhone Simulator แล้วกด Run
 
-ลงในเครื่องจริง: ใน Xcode > TripMate > Signing & Capabilities เลือก Team ของคุณ และเปลี่ยน Bundle Identifier จาก `com.example.tripmate` เป็นชื่อของคุณ จะขึ้น TestFlight หรือ App Store ต้องสมัคร Apple Developer Program
+ลงในเครื่องจริง: ใน Xcode > TripMate > Signing & Capabilities เลือก Team ของคุณ และเปลี่ยน Bundle Identifier จาก `com.dorn2550.tripmate` เป็นชื่อของคุณ จะขึ้น TestFlight หรือ App Store ต้องสมัคร Apple Developer Program
+
+ไม่มี Mac: ใน GitHub ไปที่ Actions > IPA > Run workflow จะได้ `TripMate.ipa` ในสาขา `ipa` แล้วลงจาก Windows ด้วย Sideloadly หรือใช้ `xtool install TripMate.ipa` ใน WSL กับ Apple ID ฟรีอยู่ได้ครั้งละ 7 วัน
 
 ## 2. Supabase
 
