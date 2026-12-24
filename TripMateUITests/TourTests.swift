@@ -69,6 +69,25 @@ final class TourTests: XCTestCase {
         see("GROUP TRIP")
     }
 
+    /// สมัครสมาชิกใหม่ผ่านหน้าจอจริง แล้วลบบัญชีทิ้ง
+    func testSignUp() throws {
+        guard ProcessInfo.processInfo.environment["LIVE_SIGNUP"] == "true" else { throw XCTSkip("ไม่ได้สั่งทดสอบสมัคร") }
+        tap("สมัครสมาชิกใหม่")
+        fill("ชื่อที่แสดงในทริป (Display Name)*", "May")
+        fill("อีเมล (Email)*", "ui-\(UUID().uuidString.prefix(8).lowercased())@example.com")
+        fill("รหัสผ่าน (Password อย่างน้อย 6 ตัวอักษร)*", "tripmate-77")
+        fill("ยืนยันรหัสผ่าน (Confirm Password)*", "tripmate-77")
+        shot("filled")
+        tap("สมัครสมาชิกและเข้าใช้งาน")
+        see("ยังไม่มีทริป")
+        shot("signed-up")
+        tab("โปรไฟล์")
+        tap("แก้ไขโปรไฟล์")
+        tap("ลบบัญชี")
+        tap("ลบบัญชีของฉัน")
+        see("GROUP TRIP")
+    }
+
     func testAuthScreens() {
         see("GROUP TRIP")
         shot("landing")

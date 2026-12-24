@@ -7,6 +7,10 @@ on:
       users:
         description: "บัญชีทดสอบ 3 บัญชีบนเซิร์ฟเวอร์จริง (อีเมล:รหัส,...) จะถูกลบเมื่อทดสอบจบ"
         default: ""
+      signup:
+        description: "ทดสอบสมัครสมาชิกใหม่บนเซิร์ฟเวอร์จริง (สร้างบัญชี @example.com)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # เก็บภาพหน้าจอไว้ในสาขา screenshots
@@ -20,18 +24,20 @@ jobs:
       - name: ทดสอบการคิดเงินและการซิงก์
         run: swift test --package-path Core
       - name: ทดสอบสองบัญชีบนเซิร์ฟเวอร์จริง
-        if: ${{ inputs.users != '' }}
+        if: ${{ inputs.users != '' || inputs.signup }}
         env:
           TRIPMATE_TEST_USERS: ${{ inputs.users }}
         run: |
           export TRIPMATE_TEST_URL=$(sed -n 's/.*supabaseURL = "\(.*\)"/\1/p' TripMate/Config.swift)
           export TRIPMATE_TEST_KEY=$(sed -n 's/.*supabaseKey = "\(.*\)"/\1/p' TripMate/Config.swift)
           swift test --package-path Core --filter testTwoPhonesShareATrip
+          if [ "${{ inputs.signup }}" = true ]; then swift test --package-path Core --filter testAuthErrorsAndRefresh; fi
       - name: Build และกดใช้แอปใน Simulator
         env:
           USERS: ${{ inputs.users }}
         run: |
           set -o pipefail
+          export TEST_RUNNER_LIVE_SIGNUP="${{ inputs.signup }}"
           LIVE=$(echo "$USERS" | cut -d, -f3)
           export TEST_RUNNER_LIVE_EMAIL="${LIVE%%:*}" TEST_RUNNER_LIVE_PASSWORD="${LIVE##*:}"
           DEVICE=$(xcrun simctl list devices available | grep -E '^ *iPhone 16 \(' | grep -m1 -oE '[0-9A-F-]{36}')
@@ -50,7 +56,7 @@ jobs:
                   name = a['suggestedHumanReadableName']
                   if not a['exportedFileName'].endswith('.png'): continue
                   m = re.match(r'(\d\d-[a-z0-9-]+?)_', name)
-                  kind = next(k for k in ('Guest', 'Live', 'Auth') if k in test['testIdentifier']).lower()
+                  kind = next(k for k in ('Guest', 'Live', 'SignUp', 'Auth') if k in test['testIdentifier']).lower()
                   shutil.copy('raw/' + a['exportedFileName'], f"shots/{kind}-{m.group(1) if m else 'failure'}.png")
           PY
           sips -Z 1100 shots/*.png >/dev/null
