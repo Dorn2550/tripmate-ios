@@ -2,6 +2,7 @@ name: iOS
 on:
   push:
     branches-ignore: [screenshots, ipa]
+    paths-ignore: ["web/**"]
   workflow_dispatch:
     inputs:
       users:
