@@ -8,7 +8,7 @@ struct MainView: View {
             switch self {
             case .trip: "safari"
             case .plan: "calendar"
-            case .money: "wallet.pass"
+            case .money: "creditcard"
             case .stay: "building.2"
             case .profile: "person"
             }

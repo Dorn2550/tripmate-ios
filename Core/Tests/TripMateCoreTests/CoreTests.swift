@@ -81,6 +81,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(app.phase, .signedOut)
         await app.enterDemo()
         XCTAssertEqual(app.trip?.code, "OSAKA26")
+        XCTAssertEqual(Set(app.trips.flatMap(\.members).map(\.userID)).count, 5)
         let p = try await app.preview(code: "cnx2026")
         XCTAssertFalse(p.joined)
         try await app.join(code: "cnx2026", claim: nil)

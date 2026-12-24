@@ -42,6 +42,33 @@ final class TourTests: XCTestCase {
         XCTAssertTrue(found.waitForExistence(timeout: 8), "ไม่เห็นข้อความ \(text)", line: line)
     }
 
+    /// เข้าสู่ระบบกับเซิร์ฟเวอร์จริง สร้างทริป ปิดเปิดแอป แล้วลบบัญชี (รันเมื่อมีบัญชีทดสอบเท่านั้น)
+    func testLiveServer() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let email = env["LIVE_EMAIL"], let password = env["LIVE_PASSWORD"], !email.isEmpty else { throw XCTSkip("ไม่มีบัญชีทดสอบ") }
+        tap("เข้าสู่ระบบ (Log In)")
+        fill("อีเมล (Email)", email)
+        fill("รหัสผ่าน (Password)", password)
+        app.buttons.matching(NSPredicate(format: "label == %@", "เข้าสู่ระบบ")).firstMatch.tap()
+        see("ยังไม่มีทริป")
+        shot("empty")
+        app.buttons["+ สร้างทริปใหม่"].tap()
+        fill("ชื่อทริป", "Nan Trip")
+        fill("จุดหมายปลายทาง", "Nan")
+        tap("สร้างทริปเลย")
+        see("OWNER")
+        shot("created")
+        app.terminate()
+        app.launch()
+        see("Nan Trip") // ยังล็อกอินอยู่ และข้อมูลมาจากเซิร์ฟเวอร์
+        shot("relaunched")
+        tab("โปรไฟล์")
+        tap("แก้ไขโปรไฟล์")
+        tap("ลบบัญชี")
+        tap("ลบบัญชีของฉัน")
+        see("GROUP TRIP")
+    }
+
     func testAuthScreens() {
         see("GROUP TRIP")
         shot("landing")

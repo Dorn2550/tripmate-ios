@@ -21,17 +21,23 @@ final class ServerTests: XCTestCase {
         return SupabaseBackend(config: c, store: memory)
     }
 
-    @MainActor func user(_ name: String) async throws -> AppModel {
+    /// ใช้บัญชีจาก TRIPMATE_TEST_USERS ("อีเมล:รหัสผ่าน,อีเมล:รหัสผ่าน") ถ้ามี ไม่งั้นสมัครใหม่
+    @MainActor func user(_ name: String, _ slot: Int) async throws -> AppModel {
         let app = AppModel(server: try server())
-        let ok = try await app.server!.signUp(name: name, email: "\(UUID().uuidString.lowercased())@example.com", password: "secret-1")
-        XCTAssertTrue(ok)
+        let ready = (ProcessInfo.processInfo.environment["TRIPMATE_TEST_USERS"] ?? "").split(separator: ",").map { $0.split(separator: ":").map(String.init) }
+        if ready.count > slot {
+            try await app.server!.signIn(email: ready[slot][0], password: ready[slot][1])
+        } else {
+            let ok = try await app.server!.signUp(name: name, email: "\(UUID().uuidString.lowercased())@example.com", password: "secret-1")
+            XCTAssertTrue(ok)
+        }
         await app.enter()
         XCTAssertEqual(app.phase, .ready)
         return app
     }
 
     @MainActor func testTwoPhonesShareATrip() async throws {
-        let a = try await user("เอ"), b = try await user("บี")
+        let a = try await user("เอ", 0), b = try await user("บี", 1)
         XCTAssertEqual(a.me?.name, "เอ")
         try await a.createTrip(TripInfo(name: "น่าน", dest: "น่าน", start: "2027-01-01", end: "2027-01-03"))
         let trip = a.trip!, me = a.myMember!

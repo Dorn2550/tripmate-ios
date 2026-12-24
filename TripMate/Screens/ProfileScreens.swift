@@ -63,7 +63,7 @@ struct ProfileScreen: View {
                 ListCard {
                     link("แก้ไขข้อมูลส่วนตัว", "person", .blue, nil, .settings)
                     Divider()
-                    link("ช่องทางรับเงิน & PromptPay", "wallet.pass", .orange, me.promptPay.map(PromptPay.mask) ?? "ยังไม่ตั้งค่า", .finance)
+                    link("ช่องทางรับเงิน & PromptPay", "creditcard", .orange, me.promptPay.map(PromptPay.mask) ?? "ยังไม่ตั้งค่า", .finance)
                     Divider()
                     link("ทริปของฉันทั้งหมด", "airplane", .green, "\(app.trips.count) ทริป", .finance)
                     Divider()

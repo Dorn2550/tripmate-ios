@@ -191,7 +191,7 @@ private struct BillSheet: View {
             HStack {
                 Text("ใครสำรองจ่าย").font(.system(size: 14, weight: .semibold))
                 Spacer()
-                Picker("ใครสำรองจ่าย", selection: $payer) { ForEach(trip.members) { Text($0.name).tag($0.id) } }.pickerStyle(.menu).labelsHidden()
+                Picker("ใครสำรองจ่าย", selection: $payer) { ForEach(trip.members) { Text($0.name).tag($0.id) } }.pickerStyle(.menu).labelsHidden().tint(Theme.link)
             }
             Text("หารกับใครบ้าง").font(.system(size: 14, weight: .semibold))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {

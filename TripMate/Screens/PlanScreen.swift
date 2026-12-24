@@ -59,7 +59,7 @@ struct PlanScreen: View {
             }
             .foregroundStyle(Theme.body)
             Text(a.title).font(.system(size: 15, weight: .bold))
-            if !a.place.isEmpty { Label(a.place, systemImage: "mappin.and.ellipse").small() }
+            if !a.place.isEmpty { Label(a.place, systemImage: "mappin.circle").small() }
             if !a.note.isEmpty {
                 Text("📝 \(a.note)").font(.system(size: 13)).padding(.horizontal, 10).padding(.vertical, 6)
                     .frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: "#F1F3F6"), in: RoundedRectangle(cornerRadius: 8))
@@ -92,7 +92,7 @@ private struct ActivitySheet: View {
         SheetScaffold(title: isNew ? "เพิ่มกิจกรรมในแผนเที่ยว" : "แก้ไขกิจกรรม") {
             HStack {
                 Picker("วัน", selection: $activity.day) { ForEach(1...max(days, activity.day), id: \.self) { Text("Day \($0)").tag($0) } }
-                    .pickerStyle(.menu).labelsHidden()
+                    .pickerStyle(.menu).labelsHidden().tint(Theme.link)
                 Spacer()
                 DatePicker("เวลา", selection: time, displayedComponents: .hourAndMinute).labelsHidden()
             }

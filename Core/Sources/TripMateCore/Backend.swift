@@ -78,12 +78,14 @@ public actor DemoBackend: Backend {
 public enum Demo {
     static let dorn = UUID(uuidString: "00000000-0000-0000-0000-0000000000D0")!
 
+    // เพื่อนคนเดียวกันต้องเป็น id เดียวกันทุกทริป ไม่งั้นนับซ้ำ
+    private static let all: [String: (String, String, UUID)] = [
+        "dorn": ("ดรณ์ (Dorn)", "#3A7BD5", dorn), "ninja": ("นินจา (Ninja)", "#FF7A00", UUID()),
+        "pj": ("พีเจ (PJ)", "#14AE5C", UUID()), "fah": ("ฟ้า (Fah)", "#40C0E7", UUID()), "mint": ("มิ้นท์ (Mint)", "#D4537E", UUID()),
+    ]
+
     static func team(_ names: [String]) -> [Member] {
-        let all: [String: (String, String, UUID?)] = [
-            "dorn": ("ดรณ์ (Dorn)", "#3A7BD5", dorn), "ninja": ("นินจา (Ninja)", "#FF7A00", UUID()),
-            "pj": ("พีเจ (PJ)", "#14AE5C", UUID()), "fah": ("ฟ้า (Fah)", "#40C0E7", UUID()), "mint": ("มิ้นท์ (Mint)", "#D4537E", UUID()),
-        ]
-        return names.enumerated().map { i, key in
+        names.enumerated().map { i, key in
             let p = all[key]!
             return Member(userID: p.2, name: p.0, email: "\(key)@tripmate.app", color: p.1, role: i == 0 ? .owner : .member)
         }

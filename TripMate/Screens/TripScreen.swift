@@ -35,7 +35,7 @@ struct TripScreen: View {
                     .accessibilityLabel("แก้ไขทริป")
             }
             Text(trip.name).font(.system(size: 18, weight: .bold))
-            Label(trip.dest, systemImage: "mappin.and.ellipse").font(.system(size: 13))
+            Label(trip.dest, systemImage: "mappin.circle").font(.system(size: 13))
             Divider().overlay(.white.opacity(0.3)).padding(.vertical, 3)
             HStack {
                 Text("\(trip.start) → \(trip.end)").font(.system(size: 14, weight: .bold))
